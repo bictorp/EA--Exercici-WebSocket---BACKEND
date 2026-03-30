@@ -1,4 +1,5 @@
 # 🧑‍💻 Ejercicio Práctico: WebSockets con Node.js y Angular
+Se ha implementado IA (Gemini AI) para la corrección de código y tener una correcta comprensión del mismo.
 
 Este repositorio contiene el código base para la sesión práctica sobre **WebSockets**. Aquí exploraremos la comunicación bidireccional en tiempo real entre un cliente (Angular) y un servidor (Node.js + Express + Socket.io).
 

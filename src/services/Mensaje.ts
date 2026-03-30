@@ -4,6 +4,7 @@ import MensajeModel, { IMensajeModel } from '../models/Mensaje';
 
 export class MensajeService {
     private io: SocketIOServer;
+    private usuariosActivos: Map<string, any> = new Map();
 
     constructor(io: SocketIOServer) {
         this.io = io;
@@ -23,6 +24,12 @@ export class MensajeService {
                 Logging.info(`Socket ${socket.id} se unió a organización ${organizacionId}`);
             });
             */
+
+            socket.on('join-chat', (user: { id: string, name: string }) => {
+                this.usuariosActivos.set(socket.id, user);
+                Logging.info(`Usuario unido al chat: ${user.name} (${socket.id})`);
+                this.io.emit('active-users', Array.from(this.usuariosActivos.values()));
+            });
 
             socket.on('typing', (data: { usuario: string }) => {
                 Logging.info(`${data.usuario} está escribiendo...`);
@@ -66,6 +73,11 @@ export class MensajeService {
 
             // Desconexión
             socket.on('disconnect', () => {
+                const user = this.usuariosActivos.get(socket.id);
+                if (user) {
+                    this.usuariosActivos.delete(socket.id);
+                    this.io.emit('active-users', Array.from(this.usuariosActivos.values()));
+                }
                 Logging.info(`Socket desconectado: ${socket.id}`);
             });
         });
